@@ -1,0 +1,6 @@
+{
+  "title": "线性回归",
+  "order": 1,
+  "level": "beginner",
+  "summary": "用最直观的例子理解模型、损失函数与梯度下降。"
+}

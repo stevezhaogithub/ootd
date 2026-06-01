@@ -1,0 +1,13 @@
+node_modules/
+.next/
+__pycache__/
+*.pyc
+.venv/
+.env
+.env.local
+.DS_Store
+dist/
+build/
+ootd.db
+test-results/
+playwright-report/

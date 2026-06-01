@@ -1,0 +1,80 @@
+---
+title: "2. 损失函数与梯度下降"
+order: 2
+summary: "用均方误差衡量拟合好坏，并用梯度下降自动找到最优参数。"
+---
+
+## 怎么知道直线好不好？
+
+上一节我们靠“肉眼”调参。计算机需要一个**数字**来衡量好坏，这就是**损失函数**。
+
+最常用的是**均方误差（MSE）**：把每个点的预测值和真实值之差平方后求平均。
+
+$$L(w, b) = \frac{1}{n} \sum_{i=1}^{n} (\hat{y}_i - y_i)^2$$
+
+损失越小，直线越贴合数据。
+
+## 梯度下降：让参数自己变好
+
+我们不可能手动尝试所有的 `w` 和 `b`。**梯度下降**的思路是：
+
+1. 随便从一个 `w`、`b` 开始
+2. 计算损失对 `w`、`b` 的**梯度**（即“往哪个方向走损失会下降”）
+3. 沿反方向走一小步（步长叫**学习率**）
+4. 重复，直到损失几乎不再下降
+
+下面的代码**完整实现**了梯度下降，并画出损失随迭代下降的曲线。运行它，再试着把 `lr`（学习率）改大或改小，观察收敛速度的变化。
+
+### 先用动画建立直觉
+
+把损失函数想象成一个山谷，参数就是谷里的一个小球。梯度告诉小球“哪边是下坡”，学习率决定每一步迈多大。点“走一步”，看小球如何滚向谷底（最优参数）。
+
+<GradientDescentViz />
+
+下面则是真实的训练过程：
+
+<CodeRunner initialCode={`import numpy as np
+import matplotlib.pyplot as plt
+
+rng = np.random.default_rng(0)
+x = np.linspace(0, 10, 50)
+y = 2 * x + 1 + rng.normal(0, 1.5, size=x.shape)
+n = len(x)
+
+w, b = 0.0, 0.0
+lr = 0.01          # 学习率：试试 0.001 或 0.03
+epochs = 200
+losses = []
+
+for _ in range(epochs):
+    y_hat = w * x + b
+    error = y_hat - y
+    loss = np.mean(error ** 2)
+    losses.append(loss)
+    # 梯度
+    grad_w = (2 / n) * np.sum(error * x)
+    grad_b = (2 / n) * np.sum(error)
+    # 更新
+    w -= lr * grad_w
+    b -= lr * grad_b
+
+print(f"学到的参数: w={w:.3f}, b={b:.3f}  (真实约为 2 和 1)")
+print(f"最终损失: {losses[-1]:.3f}")
+
+plt.plot(losses)
+plt.xlabel("迭代次数")
+plt.ylabel("损失 (MSE)")
+plt.title("梯度下降：损失逐步下降")
+plt.show()
+`} height={360} />
+
+## 小测验
+
+<Quiz
+  question="如果学习率设得过大，会发生什么？"
+  options={["损失可能震荡甚至发散，无法收敛", "一定收敛得更快更好", "对结果没有任何影响"]}
+  answer={0}
+  explanation="学习率过大时每一步迈得太远，可能越过最低点导致损失震荡或发散；过小则收敛很慢。"
+/>
+
+你已经从原理推导到亲手实现了一个完整的线性回归训练过程。这正是所有深度学习模型训练的基础。
